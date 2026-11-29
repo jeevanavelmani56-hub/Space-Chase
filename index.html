@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#04060f" />
+    <meta
+      name="description"
+      content="SPACE CHASE — Escape Mars. Survive space. A cinematic 2D arcade survival game."
+    />
+    <title>SPACE CHASE — Escape Mars. Survive Space.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23060b1a'/%3E%3Cpath d='M32 9c8 6 12 15 12 25 0 6-2 11-5 15H25c-3-4-5-9-5-15 0-10 4-19 12-25z' fill='%23eef4ff'/%3E%3Cpath d='M32 9c5 4 8 9 10 15H22c2-6 5-11 10-15z' fill='%23ff4d5e'/%3E%3Ccircle cx='32' cy='33' r='6' fill='%2354f2ff'/%3E%3Cpath d='M20 42l-6 12 11-5M44 42l6 12-11-5' fill='%23ff4d5e'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Space Chase game view"></canvas>
+      <div class="fx-vignette" aria-hidden="true"></div>
+      <div class="fx-scanlines" aria-hidden="true"></div>
+
+      <!-- ===================== MAIN MENU ===================== -->
+      <section id="screen-menu" class="screen screen-menu is-active">
+        <div class="menu-content">
+          <div class="brand">
+            <div class="brand-eyebrow"><span class="dot"></span> MARS OUTPOST // SIGNAL LOST</div>
+            <h1 class="logo"><span>SPACE</span><span class="logo-alt">CHASE</span></h1>
+            <p class="tagline">ESCAPE MARS. SURVIVE SPACE.</p>
+          </div>
+
+          <div class="menu-actions">
+            <button class="btn btn-primary" data-action="play">
+              <span>PLAY</span><i class="btn-arrow">&#9656;</i>
+            </button>
+            <button class="btn" data-action="howto">HOW TO PLAY</button>
+            <button class="btn" data-action="settings">SETTINGS</button>
+            <button class="btn" data-action="toggle-sound" id="btn-sound">SOUND: ON</button>
+          </div>
+
+          <div class="menu-meta">
+            <div class="best-pill">
+              <span>BEST SCORE</span>
+              <b id="menu-best">0</b>
+            </div>
+            <div class="hint">PRESS <kbd>ENTER</kbd> TO LAUNCH</div>
+          </div>
+        </div>
+        <div class="menu-footer">SPACE CHASE &copy; 2026 &middot; BUILT FOR THE VOID</div>
+      </section>
+
+      <!-- ===================== HOW TO PLAY ===================== -->
+      <section id="screen-howto" class="screen modal-screen">
+        <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+          <div class="panel-head">
+            <span class="panel-tag">BRIEFING</span>
+            <button class="close-btn" data-action="close-modal" aria-label="Close">&#10005;</button>
+          </div>
+          <h2 id="howto-title" class="panel-title">HOW TO PLAY</h2>
+          <p class="panel-lead">
+            You escaped Mars, but the swarm followed you into deep space. Outrun the alien fleet,
+            dodge the debris field and stay alive as long as you can.
+          </p>
+
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+              <span>Steer the rocket</span>
+            </div>
+            <div class="control-item">
+              <div class="keys"><kbd>&uarr;</kbd><kbd>&larr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></div>
+              <span>Steer the rocket</span>
+            </div>
+            <div class="control-item">
+              <div class="keys"><kbd class="wide">SPACE</kbd></div>
+              <span>Boost &mdash; hold while charge remains</span>
+            </div>
+            <div class="control-item">
+              <div class="keys"><kbd>P</kbd><kbd>ESC</kbd></div>
+              <span>Pause / resume</span>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item">
+              <span class="orb orb-energy"></span>
+              <div><b>ENERGY</b><small>Bonus score + boost charge</small></div>
+            </div>
+            <div class="legend-item">
+              <span class="orb orb-shield"></span>
+              <div><b>SHIELD</b><small>8 seconds of collision immunity</small></div>
+            </div>
+            <div class="legend-item">
+              <span class="orb orb-boost"></span>
+              <div><b>BOOST</b><small>Refills the boost tank</small></div>
+            </div>
+          </div>
+
+          <div class="tips">
+            <span>HULL &times;3</span>
+            <span>GRAZE ASTEROIDS FOR BONUS POINTS</span>
+            <span>TOUCH: DRAG TO STEER</span>
+          </div>
+          <button class="btn btn-primary btn-full" data-action="close-modal">GOT IT</button>
+        </div>
+      </section>
+
+      <!-- ===================== SETTINGS ===================== -->
+      <section id="screen-settings" class="screen modal-screen">
+        <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div class="panel-head">
+            <span class="panel-tag">SYSTEM</span>
+            <button class="close-btn" data-action="close-modal" aria-label="Close">&#10005;</button>
+          </div>
+          <h2 id="settings-title" class="panel-title">SETTINGS</h2>
+
+          <div class="toggle-list">
+            <button class="toggle-row" data-action="toggle-sound" aria-pressed="true">
+              <span class="toggle-info"><b>SOUND EFFECTS</b><small>Engine, pickups, impacts</small></span>
+              <span class="switch" id="switch-sound"><i></i></span>
+            </button>
+            <button class="toggle-row" data-action="toggle-music" aria-pressed="true">
+              <span class="toggle-info"><b>MUSIC</b><small>Ambient deep-space synth</small></span>
+              <span class="switch" id="switch-music"><i></i></span>
+            </button>
+            <button class="toggle-row" data-action="toggle-effects" aria-pressed="true">
+              <span class="toggle-info"><b>SCREEN EFFECTS</b><small>Scanlines, shake and glow</small></span>
+              <span class="switch" id="switch-effects"><i></i></span>
+            </button>
+          </div>
+
+          <div class="settings-controls">
+            <h3>CONTROLS</h3>
+            <p><kbd>WASD</kbd> / <kbd>ARROWS</kbd> move &nbsp;&middot;&nbsp; <kbd>SPACE</kbd> boost &nbsp;&middot;&nbsp; <kbd>P</kbd> / <kbd>ESC</kbd> pause</p>
+            <p>On touch devices use the on-screen pad, the boost button, or drag anywhere to steer.</p>
+          </div>
+
+          <button class="btn btn-ghost btn-full" data-action="reset-best">RESET BEST SCORE</button>
+          <button class="btn btn-primary btn-full" data-action="close-modal">DONE</button>
+        </div>
+      </section>
+
+      <!-- ===================== INTRO SUBTITLES ===================== -->
+      <div id="subtitle" class="subtitle" aria-live="polite"><span></span></div>
+      <button id="skip-intro" class="skip-btn" data-action="skip-intro">SKIP INTRO &#9656;</button>
+
+      <!-- ===================== HUD ===================== -->
+      <div id="hud" class="hud" aria-hidden="true">
+        <div class="hud-top">
+          <div class="hud-left">
+            <div class="panel score-panel">
+              <span class="hud-label">SCORE</span>
+              <b id="hud-score">0</b>
+            </div>
+            <div class="chip-row">
+              <div class="chip"><span>DISTANCE</span><b id="hud-dist">0 m</b></div>
+              <div class="chip"><span>TIME</span><b id="hud-time">00:00</b></div>
+            </div>
+          </div>
+          <div class="hud-right">
+            <div class="chip best-chip"><span>BEST</span><b id="hud-best">0</b></div>
+            <button class="icon-btn" data-action="pause" aria-label="Pause game">
+              <span></span><span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="meters">
+            <div class="meter">
+              <div class="meter-head"><span>HULL</span><b id="hull-text">3 / 3</b></div>
+              <div class="hull-segs" id="hull-segs"><i></i><i></i><i></i></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><span>SHIELD</span><b id="shield-text">OFF</b></div>
+              <div class="bar"><div class="fill fill-shield" id="shield-fill"></div></div>
+            </div>
+            <div class="meter">
+              <div class="meter-head"><span>BOOST</span><b id="boost-text">40%</b></div>
+              <div class="bar"><div class="fill fill-boost" id="boost-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="touch-controls" id="touch-controls">
+            <div class="dpad">
+              <button class="tbtn t-up" data-touch="up" aria-label="Move up">&#9650;</button>
+              <button class="tbtn t-left" data-touch="left" aria-label="Move left">&#9664;</button>
+              <button class="tbtn t-right" data-touch="right" aria-label="Move right">&#9654;</button>
+              <button class="tbtn t-down" data-touch="down" aria-label="Move down">&#9660;</button>
+            </div>
+            <button class="tbtn t-boost" data-touch="boost" aria-label="Boost">BOOST</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== PAUSE ===================== -->
+      <section id="screen-pause" class="screen overlay-screen">
+        <div class="modal panel panel-small" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+          <span class="panel-tag">SYSTEM HALT</span>
+          <h2 id="pause-title" class="panel-title">PAUSED</h2>
+          <p class="panel-lead">Deep space can wait. Catch your breath, pilot.</p>
+          <div class="stack">
+            <button class="btn btn-primary btn-full" data-action="resume">RESUME</button>
+            <button class="btn btn-full" data-action="restart">RESTART RUN</button>
+            <button class="btn btn-ghost btn-full" data-action="menu">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== GAME OVER ===================== -->
+      <section id="screen-gameover" class="screen overlay-screen">
+        <div class="modal panel gameover-panel" role="dialog" aria-modal="true" aria-labelledby="go-title">
+          <div class="go-signal"><span></span> HULL BREACH &middot; SIGNAL LOST</div>
+          <h2 id="go-title" class="go-title">GAME OVER</h2>
+          <div class="go-stats">
+            <div class="go-stat"><span>SCORE</span><b id="go-score">0</b></div>
+            <div class="go-stat"><span>DISTANCE</span><b id="go-dist">0 m</b></div>
+            <div class="go-stat"><span>TIME</span><b id="go-time">00:00</b></div>
+          </div>
+          <div class="go-best">BEST <b id="go-best">0</b><span id="new-best" class="new-best">NEW RECORD</span></div>
+          <div class="stack">
+            <button class="btn btn-primary btn-full" data-action="restart">PLAY AGAIN</button>
+            <button class="btn btn-ghost btn-full" data-action="menu">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status"></div>
+    </div>
+    <noscript>SPACE CHASE needs JavaScript enabled to run.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
